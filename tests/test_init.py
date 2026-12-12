@@ -219,3 +219,33 @@ async def test_automation_refs_and_errors(recorder_mock, hass: HomeAssistant) ->
     assert "automation_missing_refs" in checks
     assert "automation_errors" in checks, resp["findings"]
     assert resp["failed_checks"] == {}
+
+
+async def test_scene_refs_and_warning_platforms(recorder_mock, hass: HomeAssistant) -> None:
+    """scene.* refs are not missing; nina warnings are not problems."""
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "id": "s1",
+                    "alias": "Szene",
+                    "triggers": [{"trigger": "event", "event_type": "x"}],
+                    "actions": [
+                        {"action": "scene.turn_on", "target": {"entity_id": "scene.dynamisch"}}
+                    ],
+                }
+            ]
+        },
+    )
+    entry = await _setup(hass)
+    er.async_get(hass).async_get_or_create(
+        "binary_sensor", "nina", "w1", suggested_object_id="warnung_1"
+    )
+    hass.states.async_set("binary_sensor.warnung_1", "on", {"device_class": "safety"})
+    assert entry
+    resp = await hass.services.async_call(DOMAIN, "run", {}, blocking=True, return_response=True)
+    checks = {f["check"] for f in resp["findings"]}
+    assert "automation_missing_refs" not in checks
+    assert "problem_sensor" not in checks

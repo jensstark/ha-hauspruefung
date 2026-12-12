@@ -70,8 +70,28 @@ async def async_load_hausplan(hass: HomeAssistant, dashboard: str) -> dict[str, 
 
 
 def _state_summary(state: State) -> str:
+    value = state.state
+    try:
+        num = float(value)
+        value = f"{round(num, 1):g}"
+    except ValueError:
+        pass
     unit = state.attributes.get("unit_of_measurement")
-    return f"{state.state} {unit}" if unit else state.state
+    return f"{value} {unit}" if unit else value
+
+
+def _distance_to_polygon(x: float, y: float, pts: list[list[float]]) -> float:
+    best = float("inf")
+    for i, (x1, y1) in enumerate(pts):
+        x2, y2 = pts[(i + 1) % len(pts)]
+        dx, dy = x2 - x1, y2 - y1
+        t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / ((dx * dx + dy * dy) or 1e-12)))
+        px, py = x1 + t * dx, y1 + t * dy
+        best = min(best, ((x - px) ** 2 + (y - py) ** 2) ** 0.5)
+    return best
+
+
+NEAREST_ROOM_MAX_M = 0.3  # devices drawn on a wall line
 
 
 def _device_status(
@@ -81,14 +101,20 @@ def _device_status(
     battery_threshold: float,
     primary_override: str | None,
 ) -> dict[str, Any]:
-    entries = [e for e in er.async_entries_for_device(ent_reg, device.id) if e.disabled_by is None]
+    entries = [
+        e
+        for e in er.async_entries_for_device(ent_reg, device.id)
+        if e.disabled_by is None
+        and not ((st := hass.states.get(e.entity_id)) and st.attributes.get("restored"))
+    ]
     states = {e.entity_id: hass.states.get(e.entity_id) for e in entries}
+    main_entities = {e.entity_id for e in entries if e.entity_category is None}
     issues: list[str] = []
     unavailable = [eid for eid, s in states.items() if s and s.state == STATE_UNAVAILABLE]
     if entries and len(unavailable) == len(entries):
         issues.append("Gerät nicht verfügbar")
     elif unavailable:
-        issues.append(f"{len(unavailable)} Entitäten nicht verfügbar")
+        issues.append(f"{len(unavailable)} von {len(entries)} Entitäten nicht verfügbar")
     measures: dict[str, str] = {}
     for s in states.values():
         if s is None or s.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
@@ -111,7 +137,7 @@ def _device_status(
     primary = primary_override if primary_override in states else None
     if primary is None:
         for domain in PRIMARY_ORDER:
-            cands = [eid for eid in states if eid.startswith(f"{domain}.")]
+            cands = [eid for eid in main_entities if eid.startswith(f"{domain}.")]
             if cands:
                 primary = min(cands)
                 break
@@ -125,8 +151,25 @@ def _device_status(
         "state": _state_summary(pstate) if pstate else None,
         "measures": measures,
         "issues": issues,
+        "unavailable": sorted(unavailable),
         "ok": not issues,
     }
+
+
+def _locate(
+    rooms: list[dict[str, Any]], x: float, y: float, fallback: dict[str, Any]
+) -> tuple[dict[str, Any], float | None]:
+    """Smallest room containing the point, else the nearest within NEAREST_ROOM_MAX_M."""
+    hits = [r for r in rooms if _point_in_polygon(x, y, r["_pts"])]
+    if hits:
+        return min(hits, key=lambda r: r["_size"]), None
+    if rooms:
+        dist, room = min(
+            ((_distance_to_polygon(x, y, r["_pts"]), r) for r in rooms), key=lambda t: t[0]
+        )
+        if dist <= NEAREST_ROOM_MAX_M:
+            return room, round(dist, 2)
+    return fallback, None
 
 
 async def async_room_report(
@@ -179,8 +222,7 @@ async def async_room_report(
                 if device is None or device.disabled_by:
                     continue
                 x, y = float(d.get("x", 0)), float(d.get("y", 0))
-                hits = [r for r in fl_rooms if _point_in_polygon(x, y, r["_pts"])]
-                target = min(hits, key=lambda r: r["_size"]) if hits else unplaced
+                target, near = _locate(fl_rooms, x, y, unplaced)
                 status = _device_status(
                     hass,
                     ent_reg,
@@ -189,13 +231,14 @@ async def async_room_report(
                     (meta.get(device.id) or {}).get("primary"),
                 )
                 status["position"] = {"x": x, "y": y, "z": d.get("z")}
+                if near:
+                    status["position"]["nearest_room_m"] = near
                 if d.get("note"):
                     status["note"] = d["note"]
                 target["devices"].append(status)
             for o in fl.get("objects", []) or []:
                 x, y = float(o.get("x", 0)), float(o.get("y", 0))
-                hits = [r for r in fl_rooms if _point_in_polygon(x, y, r["_pts"])]
-                target = min(hits, key=lambda r: r["_size"]) if hits else unplaced
+                target, _ = _locate(fl_rooms, x, y, unplaced)
                 target["objects"].append(
                     {"name": o.get("name"), "type": o.get("type"), "x": x, "y": y}
                 )

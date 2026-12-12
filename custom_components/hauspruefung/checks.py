@@ -40,6 +40,8 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+WARNING_PLATFORMS = frozenset({"nina", "dwd_weather_warnings", "meteoalarm", "weatheralerts"})
+
 
 @dataclass(slots=True)
 class Finding:
@@ -172,25 +174,40 @@ async def check_unavailable(ctx: CheckContext) -> list[Finding]:
 
 
 async def check_orphaned(ctx: CheckContext) -> list[Finding]:
-    """Registry entries restored at startup that no integration provides anymore."""
+    """Registry entries restored at startup that no integration provides anymore.
+
+    Grouped per integration. Entities of config entries that are not loaded are
+    skipped: check_config_entries reports the entry itself.
+    """
     hass = ctx.hass
-    findings: list[Finding] = []
+    ent_reg = er.async_get(hass)
+    groups: dict[str, list[str]] = {}
     for state in hass.states.async_all():
         if not state.attributes.get("restored"):
             continue
         if ctx.ignored(state.entity_id):
             continue
-        findings.append(
-            Finding(
-                "orphaned_entity",
-                CAT_ENTITIES,
-                SEVERITY_INFO,
-                f"{state.entity_id} verwaist (von keiner Integration bereitgestellt)",
-                state.entity_id,
-                {"entity_id": state.entity_id},
-            )
+        entry = ent_reg.async_get(state.entity_id)
+        platform = entry.platform if entry else "unknown"
+        if entry and entry.config_entry_id:
+            cfg = hass.config_entries.async_get_entry(entry.config_entry_id)
+            if cfg is not None and cfg.state is not ConfigEntryState.LOADED:
+                continue
+        if ctx.ignored(platform):
+            continue
+        groups.setdefault(platform, []).append(state.entity_id)
+    return [
+        Finding(
+            "orphaned_entities",
+            CAT_ENTITIES,
+            SEVERITY_INFO,
+            f"{platform}: {len(ids)} verwaiste Entitäten (von der Integration nicht mehr "
+            "bereitgestellt)",
+            platform,
+            {"platform": platform, "entities": sorted(ids)},
         )
-    return findings
+        for platform, ids in sorted(groups.items())
+    ]
 
 
 async def check_batteries(ctx: CheckContext) -> list[Finding]:
@@ -230,10 +247,14 @@ async def check_problem_sensors(ctx: CheckContext) -> list[Finding]:
     """Binary sensors of class problem/safety/smoke/moisture/gas/co that are on."""
     hass = ctx.hass
     classes = {"problem", "safety", "smoke", "moisture", "gas", "carbon_monoxide"}
+    ent_reg = er.async_get(hass)
     findings: list[Finding] = []
     for state in hass.states.async_all("binary_sensor"):
         if state.state != STATE_ON or state.attributes.get("device_class") not in classes:
             continue
+        entry = ent_reg.async_get(state.entity_id)
+        if entry and entry.platform in WARNING_PLATFORMS:
+            continue  # weather/civil-protection warnings are not house problems
         if ctx.ignored(state.entity_id):
             continue
         findings.append(
@@ -293,7 +314,11 @@ async def check_automation_refs(ctx: CheckContext) -> list[Finding]:
             _LOGGER.debug("Could not read references of %s", state.entity_id, exc_info=True)
             continue
         missing = sorted(
-            ref for ref in refs if hass.states.get(ref) is None and ent_reg.async_get(ref) is None
+            ref
+            for ref in refs
+            if hass.states.get(ref) is None
+            and ent_reg.async_get(ref) is None
+            and not ref.startswith("scene.")  # often created at runtime by scene.create
         )
         disabled = sorted(
             ref
@@ -305,8 +330,10 @@ async def check_automation_refs(ctx: CheckContext) -> list[Finding]:
                 Finding(
                     "automation_missing_refs",
                     CAT_AUTOMATIONS,
-                    SEVERITY_ERROR if missing else SEVERITY_WARNING,
-                    f"{state.name} verweist auf "
+                    SEVERITY_INFO
+                    if state.state == "off"
+                    else (SEVERITY_ERROR if missing else SEVERITY_WARNING),
+                    f"{state.name}{' (aus)' if state.state == 'off' else ''} verweist auf "
                     + ", ".join(
                         p
                         for p in (
