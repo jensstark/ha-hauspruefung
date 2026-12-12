@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hausprüfung",
+        "description": "Einstellungen lassen sich später unter Konfigurieren ändern.",
+        "data": {
+          "run_time": "Uhrzeit der täglichen Prüfung",
+          "battery_threshold": "Batterie-Schwelle",
+          "unavailable_minutes": "Nicht verfügbar erst ab (Minuten)",
+          "slow_setup_seconds": "Langsamer Start ab (Sekunden)",
+          "ignore": "Ausnahmen (Muster, eins pro Zeile)",
+          "notify_service": "Benachrichtigung bei neuen Befunden (Dienst)",
+          "hausplan_dashboard": "Dashboard mit Hausplan-Daten"
+        },
+        "data_description": {
+          "ignore": "Platzhalter * und ?. Geprüft gegen entity_id, Gerätename, Integrations-Domain, Logger-Name. Beispiel: sensor.*_wifi_signal*",
+          "notify_service": "z. B. notify.mobile_app_jensphone; leer = keine Benachrichtigung",
+          "hausplan_dashboard": "URL-Pfad; ohne Hausplan werden HA-Bereiche verwendet"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Hausprüfung ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hausprüfung",
+        "data": {
+          "run_time": "Uhrzeit der täglichen Prüfung",
+          "battery_threshold": "Batterie-Schwelle",
+          "unavailable_minutes": "Nicht verfügbar erst ab (Minuten)",
+          "slow_setup_seconds": "Langsamer Start ab (Sekunden)",
+          "ignore": "Ausnahmen (Muster, eins pro Zeile)",
+          "notify_service": "Benachrichtigung bei neuen Befunden (Dienst)",
+          "hausplan_dashboard": "Dashboard mit Hausplan-Daten"
+        },
+        "data_description": {
+          "ignore": "Platzhalter * und ?. Geprüft gegen entity_id, Gerätename, Integrations-Domain, Logger-Name. Beispiel: sensor.*_wifi_signal*",
+          "notify_service": "z. B. notify.mobile_app_jensphone; leer = keine Benachrichtigung",
+          "hausplan_dashboard": "URL-Pfad; ohne Hausplan werden HA-Bereiche verwendet"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "findings": {
+        "name": "Befunde"
+      },
+      "new_findings": {
+        "name": "Neue Befunde"
+      },
+      "last_run": {
+        "name": "Letzte Prüfung"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Jetzt prüfen"
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "entities": "Entitäten/Geräte",
+        "automations": "Automationen/Skripte",
+        "integrations": "Integrationen",
+        "system": "System"
+      }
+    },
+    "severity": {
+      "options": {
+        "error": "Fehler",
+        "warning": "Warnung",
+        "info": "Info"
+      }
+    }
+  },
+  "services": {
+    "run": {
+      "name": "Prüfung ausführen",
+      "description": "Führt alle Prüfungen sofort aus und gibt den Bericht zurück.",
+      "fields": {
+        "category": {
+          "name": "Bereich",
+          "description": "Nur diese Bereiche"
+        },
+        "severity": {
+          "name": "Schwere",
+          "description": "Nur diese Schweregrade"
+        },
+        "only_new": {
+          "name": "Nur neue",
+          "description": "Nur Befunde, die seit dem vorigen Lauf neu sind"
+        }
+      }
+    },
+    "get_report": {
+      "name": "Bericht abrufen",
+      "description": "Gibt den letzten Bericht zurück, ohne neu zu prüfen.",
+      "fields": {
+        "category": {
+          "name": "Bereich",
+          "description": "Nur diese Bereiche"
+        },
+        "severity": {
+          "name": "Schwere",
+          "description": "Nur diese Schweregrade"
+        },
+        "only_new": {
+          "name": "Nur neue",
+          "description": "Nur Befunde, die seit dem vorigen Lauf neu sind"
+        }
+      }
+    },
+    "room_report": {
+      "name": "Raum-Lagebericht",
+      "description": "Geräte je Raum mit Zustand und Auffälligkeiten (aus dem Hausplan, sonst aus den HA-Bereichen).",
+      "fields": {
+        "room": {
+          "name": "Raum",
+          "description": "Raumname, Raum-ID oder Bereich; leer = alle"
+        },
+        "floor": {
+          "name": "Ebene",
+          "description": "Ebenen-ID oder -Name; leer = alle"
+        },
+        "only_issues": {
+          "name": "Nur Auffälliges",
+          "description": "Nur Geräte mit Problemen"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Hausprüfung ist nicht geladen."
+    },
+    "run_failed": {
+      "message": "Die Prüfung ist fehlgeschlagen, siehe Log."
+    }
+  }
+}

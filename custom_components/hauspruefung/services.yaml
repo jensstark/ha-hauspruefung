@@ -1,0 +1,50 @@
+run:
+  fields:
+    category:
+      selector:
+        select:
+          multiple: true
+          translation_key: category
+          options: [entities, automations, integrations, system]
+    severity:
+      selector:
+        select:
+          multiple: true
+          translation_key: severity
+          options: [error, warning, info]
+    only_new:
+      default: false
+      selector:
+        boolean:
+get_report:
+  fields:
+    category:
+      selector:
+        select:
+          multiple: true
+          translation_key: category
+          options: [entities, automations, integrations, system]
+    severity:
+      selector:
+        select:
+          multiple: true
+          translation_key: severity
+          options: [error, warning, info]
+    only_new:
+      default: false
+      selector:
+        boolean:
+room_report:
+  fields:
+    room:
+      example: Werkstatt
+      selector:
+        text:
+    floor:
+      example: keller
+      selector:
+        text:
+    only_issues:
+      default: false
+      selector:
+        boolean:

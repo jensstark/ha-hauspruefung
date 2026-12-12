@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hausprüfung",
+        "description": "Settings can be changed later via Configure.",
+        "data": {
+          "run_time": "Time of the daily check",
+          "battery_threshold": "Battery threshold",
+          "unavailable_minutes": "Unavailable only after (minutes)",
+          "slow_setup_seconds": "Slow setup from (seconds)",
+          "ignore": "Exceptions (patterns, one per line)",
+          "notify_service": "Notify on new findings (service)",
+          "hausplan_dashboard": "Dashboard holding Hausplan data"
+        },
+        "data_description": {
+          "ignore": "Wildcards * and ?. Matched against entity_id, device name, integration domain, logger name.",
+          "notify_service": "e.g. notify.mobile_app_phone; empty = no notification",
+          "hausplan_dashboard": "URL path; without Hausplan, HA areas are used"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hausprüfung",
+        "data": {
+          "run_time": "Time of the daily check",
+          "battery_threshold": "Battery threshold",
+          "unavailable_minutes": "Unavailable only after (minutes)",
+          "slow_setup_seconds": "Slow setup from (seconds)",
+          "ignore": "Exceptions (patterns, one per line)",
+          "notify_service": "Notify on new findings (service)",
+          "hausplan_dashboard": "Dashboard holding Hausplan data"
+        },
+        "data_description": {
+          "ignore": "Wildcards * and ?. Matched against entity_id, device name, integration domain, logger name.",
+          "notify_service": "e.g. notify.mobile_app_phone; empty = no notification",
+          "hausplan_dashboard": "URL path; without Hausplan, HA areas are used"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "findings": {
+        "name": "Findings"
+      },
+      "new_findings": {
+        "name": "New findings"
+      },
+      "last_run": {
+        "name": "Last run"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Run now"
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "entities": "Entities/devices",
+        "automations": "Automations/scripts",
+        "integrations": "Integrations",
+        "system": "System"
+      }
+    },
+    "severity": {
+      "options": {
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Info"
+      }
+    }
+  },
+  "services": {
+    "run": {
+      "name": "Run checks",
+      "description": "Runs all checks now and returns the report.",
+      "fields": {
+        "category": {
+          "name": "Category",
+          "description": "Only these categories"
+        },
+        "severity": {
+          "name": "Severity",
+          "description": "Only these severities"
+        },
+        "only_new": {
+          "name": "Only new",
+          "description": "Only findings new since the previous run"
+        }
+      }
+    },
+    "get_report": {
+      "name": "Get report",
+      "description": "Returns the last report without re-running.",
+      "fields": {
+        "category": {
+          "name": "Category",
+          "description": "Only these categories"
+        },
+        "severity": {
+          "name": "Severity",
+          "description": "Only these severities"
+        },
+        "only_new": {
+          "name": "Only new",
+          "description": "Only findings new since the previous run"
+        }
+      }
+    },
+    "room_report": {
+      "name": "Room report",
+      "description": "Devices per room with state and issues (from Hausplan, else from HA areas).",
+      "fields": {
+        "room": {
+          "name": "Room",
+          "description": "Room name, room id or area; empty = all"
+        },
+        "floor": {
+          "name": "Floor",
+          "description": "Floor id or name; empty = all"
+        },
+        "only_issues": {
+          "name": "Only issues",
+          "description": "Only devices with issues"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Hausprüfung is not loaded."
+    },
+    "run_failed": {
+      "message": "The run failed, see log."
+    }
+  }
+}
