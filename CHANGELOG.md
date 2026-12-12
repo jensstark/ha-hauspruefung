@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht
+- Raum-Lagebericht: Sensor-Hauptentität nach Messart (Temperatur, Leistung, Feuchte …) statt alphabetisch; große Zahlen ohne Exponentialschreibweise.
+
 ## 0.1.1 – 2026-12-13
 - Verwaiste Entitäten pro Integration gebündelt; Entitäten nicht geladener Einträge ausgelassen
   (der Eintrag selbst wird gemeldet).

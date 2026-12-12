@@ -33,6 +33,15 @@ PRIMARY_ORDER = (
     "sensor",
     "binary_sensor",
 )
+SENSOR_PRIMARY_CLASSES = (
+    "temperature",
+    "power",
+    "humidity",
+    "carbon_dioxide",
+    "pm25",
+    "illuminance",
+    "battery",
+)
 MEASURE_CLASSES = ("temperature", "humidity", "power", "carbon_dioxide", "battery")
 
 
@@ -73,7 +82,7 @@ def _state_summary(state: State) -> str:
     value = state.state
     try:
         num = float(value)
-        value = f"{round(num, 1):g}"
+        value = f"{num:.1f}".rstrip("0").rstrip(".")
     except ValueError:
         pass
     unit = state.attributes.get("unit_of_measurement")
@@ -138,9 +147,23 @@ def _device_status(
     if primary is None:
         for domain in PRIMARY_ORDER:
             cands = [eid for eid in main_entities if eid.startswith(f"{domain}.")]
-            if cands:
+            if not cands:
+                continue
+            if domain == "sensor":
+                rank = {dc: i for i, dc in enumerate(SENSOR_PRIMARY_CLASSES)}
+                cands.sort(
+                    key=lambda e: (
+                        rank.get(
+                            (states[e].attributes.get("device_class") if states[e] else None),
+                            len(rank),
+                        ),
+                        e,
+                    )
+                )
+                primary = cands[0]
+            else:
                 primary = min(cands)
-                break
+            break
     pstate = states.get(primary) if primary else None
     return {
         "device_id": device.id,
