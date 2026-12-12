@@ -5,9 +5,10 @@ from __future__ import annotations
 from datetime import time
 
 from homeassistant.const import Platform
-from homeassistant.core import CoreState, HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_RUN_TIME, DEFAULT_RUN_TIME, DOMAIN
@@ -28,6 +29,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: HauspruefungConfigEntry) -> bool:
     """Set up from a config entry."""
     coordinator = HauspruefungCoordinator(hass, entry)
+    await coordinator.async_restore()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -49,13 +51,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HauspruefungConfigEntry)
         hass.async_create_task(coordinator.async_refresh(), eager_start=False)
 
     @callback
-    def _schedule_first(_event: object = None) -> None:
+    def _schedule_first(_hass: HomeAssistant) -> None:
         entry.async_on_unload(async_call_later(hass, STARTUP_DELAY, _first_run))
 
-    if hass.state is CoreState.running:
-        _schedule_first()
-    else:
-        entry.async_on_unload(hass.bus.async_listen_once("homeassistant_started", _schedule_first))
+    entry.async_on_unload(async_at_started(hass, _schedule_first))
 
     return True
 

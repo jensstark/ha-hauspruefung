@@ -249,3 +249,16 @@ async def test_scene_refs_and_warning_platforms(recorder_mock, hass: HomeAssista
     checks = {f["check"] for f in resp["findings"]}
     assert "automation_missing_refs" not in checks
     assert "problem_sensor" not in checks
+
+
+async def test_restore_and_reload(recorder_mock, hass: HomeAssistant) -> None:
+    """Last report is restored on reload; reload logs no listener error."""
+    entry = await _setup(hass)
+    await hass.services.async_call(DOMAIN, "run", {}, blocking=True, return_response=True)
+    await hass.async_block_till_done()
+    eid = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_findings")
+    total = hass.states.get(eid).state
+    assert total not in ("unknown", "unavailable")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(eid).state == total

@@ -53,6 +53,13 @@ class HauspruefungCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Return an option value."""
         return self.config_entry.options.get(key, default)
 
+    async def async_restore(self) -> None:
+        """Show the last stored report until the first run after (re)start."""
+        stored = await self._store.async_load() or {}
+        self._known_keys = set(stored.get("keys", []))
+        if report := stored.get("report"):
+            self.data = report
+
     async def _async_update_data(self) -> dict[str, Any]:
         if self._known_keys is None:
             stored = await self._store.async_load() or {}

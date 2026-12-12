@@ -1,6 +1,8 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.1.2 – 2026-12-13
+- Nach Neustart oder Optionsänderung zeigen die Sensoren sofort den letzten gespeicherten Bericht statt „unbekannt“.
+- Fehler beim Entladen behoben („Unable to remove unknown job listener“, trat bei jeder Optionsänderung auf).
 - Raum-Lagebericht: Sensor-Hauptentität nach Messart (Temperatur, Leistung, Feuchte …) statt alphabetisch; große Zahlen ohne Exponentialschreibweise.
 
 ## 0.1.1 – 2026-12-13
