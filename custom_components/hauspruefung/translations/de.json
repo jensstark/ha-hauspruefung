@@ -143,5 +143,33 @@
     "run_failed": {
       "message": "Die Prüfung ist fehlgeschlagen, siehe Log."
     }
+  },
+  "issues": {
+    "finding": {
+      "title": "Hausprüfung: {title}",
+      "description": "Befund der Hausprüfung:\n\n{details}\n\nDer Eintrag verschwindet von selbst, sobald der Befund behoben ist."
+    },
+    "remove_entities": {
+      "title": "Hausprüfung: {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Verwaiste Entitäten löschen",
+            "description": "Diese Entitäten werden aus dem Entitätsregister gelöscht (nicht umkehrbar; Verlauf bleibt in der Datenbank):\n\n{details}"
+          }
+        }
+      }
+    },
+    "reload_entry": {
+      "title": "Hausprüfung: {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Integration neu laden",
+            "description": "Der Integrationseintrag wird neu geladen.\n\n{details}"
+          }
+        }
+      }
+    }
   }
 }

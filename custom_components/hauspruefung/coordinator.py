@@ -26,6 +26,7 @@ from .const import (
     DOMAIN,
     SEVERITIES,
 )
+from .issues import async_sync_issues
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -106,6 +107,7 @@ class HauspruefungCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "findings": items,
         }
         await self._store.async_save({"keys": sorted(keys), "report": report})
+        async_sync_issues(self.hass, items)
 
         notify = self.option(CONF_NOTIFY_SERVICE, "")
         if notify and new_keys and not first_run:

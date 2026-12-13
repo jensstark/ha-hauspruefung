@@ -143,5 +143,33 @@
     "run_failed": {
       "message": "The run failed, see log."
     }
+  },
+  "issues": {
+    "finding": {
+      "title": "Hausprüfung: {title}",
+      "description": "Hausprüfung finding:\n\n{details}\n\nThis issue disappears once the finding is resolved."
+    },
+    "remove_entities": {
+      "title": "Hausprüfung: {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove orphaned entities",
+            "description": "These entities will be removed from the entity registry (cannot be undone; history stays in the database):\n\n{details}"
+          }
+        }
+      }
+    },
+    "reload_entry": {
+      "title": "Hausprüfung: {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reload integration",
+            "description": "The config entry will be reloaded.\n\n{details}"
+          }
+        }
+      }
+    }
   }
 }

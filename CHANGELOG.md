@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 – 2026-12-13
+- Befunde erscheinen unter Einstellungen → Reparaturen: alle Fehler und Warnungen (außer Batterien und
+  Reparaturen anderer Integrationen) sowie alle behebbaren Befunde. Behobene Befunde verschwinden beim
+  nächsten Lauf; in HA ignorierte Einträge bleiben ignoriert.
+- „Beheben“ mit Bestätigung: verwaiste Entitäten aus dem Register löschen, hängende Integration neu laden.
+
 ## 0.1.2 – 2026-12-13
 - Nach Neustart oder Optionsänderung zeigen die Sensoren sofort den letzten gespeicherten Bericht statt „unbekannt“.
 - Fehler beim Entladen behoben („Unable to remove unknown job listener“, trat bei jeder Optionsänderung auf).

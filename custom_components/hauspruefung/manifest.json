@@ -1,8 +1,17 @@
 {
   "domain": "hauspruefung",
   "name": "Hausprüfung",
-  "after_dependencies": ["automation", "script", "trace", "system_log", "recorder", "backup"],
-  "codeowners": ["@jensstark"],
+  "after_dependencies": [
+    "automation",
+    "script",
+    "trace",
+    "system_log",
+    "recorder",
+    "backup"
+  ],
+  "codeowners": [
+    "@jensstark"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/jensstark/ha-hauspruefung",
   "integration_type": "service",
@@ -10,5 +19,8 @@
   "issue_tracker": "https://github.com/jensstark/ha-hauspruefung/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.2"
+  "version": "0.2.0",
+  "dependencies": [
+    "repairs"
+  ]
 }

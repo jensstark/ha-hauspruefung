@@ -17,6 +17,13 @@ Jeder Befund hat `check`, `category`, `severity` (`error`/`warning`/`info`), `ti
 `details` und `new` (seit dem vorigen Lauf neu). Schlägt eine Prüfung selbst fehl (z. B. weil sich
 eine interne HA-Schnittstelle geändert hat), steht sie unter `failed_checks`; der Rest läuft weiter.
 
+## Reparaturen
+
+Fehler und Warnungen (außer schwachen Batterien und Reparaturen, die andere Integrationen schon
+melden) sowie alle behebbaren Befunde erscheinen unter **Einstellungen → Reparaturen**. Behebbar mit
+Bestätigung: verwaiste Entitäten löschen (nicht umkehrbar), hängende Integration neu laden. Ist ein
+Befund weg, verschwindet sein Eintrag beim nächsten Lauf.
+
 ## Entitäten
 
 - `sensor.hausprufung_befunde` – Anzahl, Attribute: Zählung nach Schwere/Bereich, die ersten 50 Befunde

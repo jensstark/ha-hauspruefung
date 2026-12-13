@@ -262,3 +262,38 @@ async def test_restore_and_reload(recorder_mock, hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get(eid).state == total
+
+
+async def test_repairs_sync_and_fix(recorder_mock, hass: HomeAssistant) -> None:
+    """Warnings and orphans become issues; fix removes orphans; stale issues vanish."""
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.hauspruefung.repairs import async_create_fix_flow
+
+    await async_setup_component(hass, "repairs", {})
+    entry = await _setup(hass)
+    er.async_get(hass).async_get_or_create("sensor", "ghost", "g1", suggested_object_id="ghost_1")
+    hass.states.async_set("sensor.ghost_1", "unavailable", {"restored": True})
+    hass.states.async_set("binary_sensor.leak", "on", {"device_class": "moisture"})
+    hass.states.async_set("sensor.batt", "5", {"device_class": "battery"})
+    await hass.services.async_call(DOMAIN, "run", {}, blocking=True, return_response=True)
+    issues = {
+        i.translation_key: i for (d, _), i in ir.async_get(hass).issues.items() if d == DOMAIN
+    }
+    assert set(issues) == {"finding", "remove_entities"}  # battery skipped
+    orphan = issues["remove_entities"]
+    assert orphan.is_fixable
+
+    flow = await async_create_fix_flow(hass, orphan.issue_id, orphan.data)
+    flow.hass = hass
+    flow.issue_id = orphan.issue_id
+    res = await flow.async_step_init()
+    assert res["type"] == "form"
+    res = await flow.async_step_confirm({})
+    assert res["type"] == "create_entry"
+    assert er.async_get(hass).async_get("sensor.ghost_1") is None
+
+    hass.states.async_set("binary_sensor.leak", "off", {"device_class": "moisture"})
+    await hass.services.async_call(DOMAIN, "run", {}, blocking=True, return_response=True)
+    assert not [i for (d, _), i in ir.async_get(hass).issues.items() if d == DOMAIN]
+    assert entry

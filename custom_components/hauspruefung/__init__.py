@@ -13,6 +13,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_RUN_TIME, DEFAULT_RUN_TIME, DOMAIN
 from .coordinator import HauspruefungConfigEntry, HauspruefungCoordinator
+from .issues import async_sync_issues
 from .services import async_setup_services
 
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
@@ -62,3 +63,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HauspruefungConfigEntry)
 async def async_unload_entry(hass: HomeAssistant, entry: HauspruefungConfigEntry) -> bool:
     """Unload."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: HauspruefungConfigEntry) -> None:
+    """Delete our repairs when the integration is removed."""
+    async_sync_issues(hass, [])
