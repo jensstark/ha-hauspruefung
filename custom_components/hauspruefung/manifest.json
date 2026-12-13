@@ -9,18 +9,21 @@
     "recorder",
     "backup"
   ],
+  "categories": [
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@jensstark"
   ],
   "config_flow": true,
+  "dependencies": [
+    "repairs"
+  ],
   "documentation": "https://github.com/jensstark/ha-hauspruefung",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/jensstark/ha-hauspruefung/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.0",
-  "dependencies": [
-    "repairs"
-  ]
+  "version": "0.2.0"
 }
